@@ -1,0 +1,25 @@
+.git
+.gitignore
+.dockerignore
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+env/
+venv/
+
+# OS-specific
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+
+# Documentation & Build files not needed in image
+Dockerfile
+README.md
+LICENSE
+test_packer.py
