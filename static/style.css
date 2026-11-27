@@ -146,3 +146,8 @@ button:hover {
     border-radius: 4px;
     margin-bottom: 5px;
 }
+
+/* The panels sit inside <main>; let them join the body grid. */
+main {
+    display: contents;
+}

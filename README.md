@@ -1,87 +1,30 @@
-# Container Loading Optimization Utility
+# Container loading utility
 
-This project provides an interactive web application to visualize a 2D container loading solution, commonly known as the bin packing problem. It uses a Python backend with Flask to run the packing logic and an HTML/JavaScript frontend to display the results visually.
+**An interactive 2D bin-packing demo: enter a container and package sizes, and a First Fit Decreasing algorithm packs them and shows what didn't fit.**
 
-## Interactive Web Demo
+[![License: MIT](https://img.shields.io/badge/license-MIT-teal.svg)](LICENSE) · [On kevinyy.com](https://www.kevinyy.com/#p-container-loading)
 
-The primary way to use this utility is through the web interface. It allows you to:
-- Define the container's dimensions.
-- Dynamically add and remove packages of different sizes.
-- Trigger the packing algorithm and see the results rendered in real-time.
-- Get a clear list of which packages were successfully packed and which were not.
+<p align="center"><img src="docs/packing.png" alt="Ten packages packed into a 500 by 500 container, none left over" width="760"></p>
 
-This provides an immediate, visual understanding of how the packing algorithm works.
+## What it shows
+- **The problem:** loading containers by eye wastes space and leaves cargo behind.
+- **The approach:** First Fit Decreasing (largest first, each into the first place it fits), a Flask API and a small JavaScript front end.
+- **The result:** the example above fits ten packages of mixed sizes into a 500 × 500 container with nothing left over. Eight unit tests cover the packer.
 
-
-
-## Running the Web Application
-
-To run the interactive demo on your local machine, follow these steps.
-
-1.  **Install Dependencies:**
-    Make sure you have Python installed. Then, install all the required packages using the `requirements.txt` file.
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-2.  **Start the Server:**
-    Run the `app.py` script from your terminal.
-    ```bash
-    python app.py
-    ```
-
-3.  **View in Browser:**
-    Open your web browser and navigate to the following address:
-    [http://127.0.0.1:5001](http://127.0.0.1:5001)
-
-## Running with Docker
-
-Alternatively, if you have Docker installed, you can run the application inside a container.
-
-1.  **Build the Docker Image:**
-    From the project's root directory, run the following command to build the image.
-    ```bash
-    docker build -t container-loader .
-    ```
-
-2.  **Run the Docker Container:**
-    Once the image is built, run the following command to start the container.
-    ```bash
-    docker run -p 5001:5000 container-loader
-    ```
-
-3.  **View in Browser:**
-    Open your web browser and navigate to the following address:
-    [http://127.0.0.1:5001](http://127.0.0.1:5001)
-
-## The Problem
-
-The 2D bin packing problem is a classic optimization challenge. In logistics and manufacturing, it translates to efficiently loading a container or pallet with items of varying sizes to maximize space utilization and minimize waste. This utility simulates this process by attempting to fit a list of rectangular "packages" into a single, larger rectangular "container."
-
-## The Algorithm
-
-This utility implements a **greedy "First Fit Decreasing" (by area)** strategy. This approach is heuristic, meaning it aims for a good solution quickly, though it may not always be the absolute most optimal one.
-
-The steps are as follows:
-1.  **Sort:** The list of packages is sorted in descending order based on their area (`width * height`). This prioritizes placing the largest items first.
-2.  **Pack:** The algorithm iterates through the sorted packages one by one.
-3.  **Placement:** It attempts to place each package into the first available "row" that can accommodate its width and height. If no existing row can fit the package, it attempts to create a new row below the existing ones, provided there is enough vertical space left in the container.
-
-## Running the Tests
-
-This project uses `pytest` for unit testing. Ensure you have installed the dependencies as described above, then run the tests from your project's root directory.
-
+## Run it
 ```bash
-pytest
+uv venv && uv pip install -r requirements.txt
+uv run flask --app app run -p 5055     # http://127.0.0.1:5055
+uv run pytest -q
 ```
+Port 5000 is taken by AirPlay on recent macOS, hence 5055. A `Dockerfile` is included.
 
-## Performance Analysis
+## How it works
+- `packer.py` sorts packages by area and places each at the first free position, row by row.
+- `app.py` exposes the packer as JSON; `static/script.js` draws the result.
 
-The time complexity of this greedy algorithm is dominated by the initial sorting step. The complexity is O(N log N), where N is the number of packages, due to the sort. The subsequent packing loop is O(N * M), where M is the number of rows created, which in the worst case is N. Therefore, the overall complexity is approximately O(N^2). While not the fastest for extremely large datasets, it provides a practical and effective solution for many common scenarios.
+## Limits and next steps
+- **Greedy, not optimal.** First Fit Decreasing is fast and usually good, but it can leave gaps an exact solver would fill.
+- **No rotation and no third dimension.** Real containers have both.
 
-## Technologies Used
-
-- **Backend:** Python, Flask
-- **Frontend:** HTML, CSS, JavaScript
-- **Containerization:** Docker
-- **Testing:** pytest
+MIT licensed. By [Kevin Y](https://www.kevinyy.com/).
